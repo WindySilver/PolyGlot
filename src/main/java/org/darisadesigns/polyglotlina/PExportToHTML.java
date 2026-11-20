@@ -25,6 +25,10 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Map;
@@ -103,8 +107,7 @@ public class PExportToHTML {
  
         // Reset posNames in case this not the first export
         posNames = null;
-        
-        Path filePath = Paths.get(txtSavePath);
+
 
         // Set up language names and titles that use them
         _conlangName = _core.conLabel();
@@ -112,13 +115,21 @@ public class PExportToHTML {
         localToConTitle = "Dictionary: " + _localLangName + " to " + _conlangName;
         conToLocalTitle = "Dictionary: " + _conlangName + " to " + _localLangName;
         _mainTitle = txtTitle.length() > 0 ? txtTitle : _conlangName;
+        
+        // Final file path, used only if building succeeds so the previous successful export isn't destroyed if export fails
+        Path filePath = Paths.get(txtSavePath);
+        
+        // Temp file path
+        Path parentDir = filePath.getParent();
+        if (parentDir == null) parentDir = Path.of(".");
+        Path tempFile = parentDir.resolve(filePath.getFileName() + "." + UUID.randomUUID() + ".tmp");
 
         try {
             // Check that data is valid before starting to exporting
             validateData();
 
             // If data is valid, start exporting
-            writer = Files.newBufferedWriter(filePath);
+            writer = Files.newBufferedWriter(tempFile, StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
             
             // Put the fonts into CSS format, including encoding for embedding them if need be (embedding is necessary for custom fonts like the one used by the example language Lodenkur)
             String fonts = encodeFonts(chkEmbedCon, chkEmbedLoc);
@@ -210,6 +221,14 @@ public class PExportToHTML {
             writer.write("    \n</body>\n</html>");
             writer.close();
 
+            // Move the finished file from temp to final file
+            try {
+                Files.move(tempFile, filePath, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException e) {
+                // Fallback if the underlying filesystem doesn't support atomic moves
+                Files.move(tempFile, filePath, StandardCopyOption.REPLACE_EXISTING);
+            }
+
         } catch (IOException e) {
             throw new IOException("Error while exporting dictionary: " + e.getMessage());
         } catch (IllegalArgumentException e){
@@ -218,16 +237,24 @@ public class PExportToHTML {
             throw new Exception("Error while exporting dictionary: " + e.getMessage());
         } finally {
             if (writer != null) writer.close();
+            Files.deleteIfExists(tempFile);
         }
     }
 
     private static void validateData() throws IllegalArgumentException, Exception{
         // Validate chapter order. The only variance is order of chapter IDs, so this only fails validation if someone has messed with relevant code.
-        // The default ordering is "0,1,2,3,4,5". Check for length and contents
+        // The default ordering is "0,1,2,3,4,5". Check for length, contents and duplicates
         int[] order = Arrays.stream(_chapterOrder.split(","))
                 .mapToInt(Integer::parseInt)
                 .toArray();
         if (order.length != 6) throw new IllegalArgumentException("Number of chapters in the ordering is wrong. Check changes in the code.");
+
+        Set<Integer> s = new HashSet<Integer>();
+        for (int i : order)
+        {
+          if (s.contains(i)) throw new IllegalArgumentException("Chapter ID list has duplicates. Check changes in the code.");
+          s.add(i);
+        }
 
         for (int i : order) if (i != PGTUtil.CHAP_ORTHOGRAPHY && i != PGTUtil.CHAP_GLOSSKEY && i != PGTUtil.CHAP_LOCALTOCON && i != PGTUtil.CHAP_CONTOLOCAL
             && i != PGTUtil.CHAP_PHRASEBOOK && i != PGTUtil.CHAP_GRAMMAR) throw new IllegalArgumentException("Unrecognized chapter key: " + i);
@@ -780,7 +807,7 @@ public class PExportToHTML {
         // Linebreaks
         String ret = grammar.replaceAll("\n</font><font", "\n</font><br><font");
 
-        // Styling
+        // Styling. NOTE: If both language's have the same family name, only conlang style is applied because there's no way to tell the two fonts apart
         String conFont = _core.getPropertiesManager().getFontConFamily();
         String locFont = _core.getPropertiesManager().getFontLocalFamily();
         ret = ret.replaceAll("face=\"" + Pattern.quote(conFont) + "\"", "class=\"conlang\" ")
@@ -846,7 +873,7 @@ public class PExportToHTML {
         if (word == null || word.isEmpty()) return "";
         String[] alphabet = _core.getPropertiesManager().getOrderedAlphaList();
     
-        // Check if the language's alphabet (if it exists) has the first letter of the word. The first one to come up is the correct one
+        // Check if the language's alphabet (if it exists) has the first letter of the word. The first one to come up is the correct one. Empty alphabet entries don't get into this list at all
         if (alphabet.length > 0 && useConAlpha) {
             for (String letter : alphabet) {
                 if (word.startsWith(letter)) return letter;
