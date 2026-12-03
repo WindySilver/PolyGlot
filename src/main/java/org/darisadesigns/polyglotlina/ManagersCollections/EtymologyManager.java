@@ -306,45 +306,46 @@ public class EtymologyManager {
     private void cleanEtymologyMap(Map<Integer, Set<Integer>> cleanMap) {
         ConWordCollection wordCollection = core.getWordCollection();
         
-        for (Entry<Integer, Set<Integer>> curEntry : cleanMap.entrySet()) {
-            if (!wordCollection.exists(curEntry.getKey())) {
-                cleanMap.remove(curEntry.getKey());
-            } else {
-                Set<Integer> childIds = curEntry.getValue();
-                
-                // remove all dead children
-                for (Integer id : childIds.toArray(new Integer[0])) {
-                    if (!wordCollection.exists(id)) {
-                        childIds.remove(id);
-                    }
-                }
-                
-                // remove entry entirely if empty
-                if (childIds.isEmpty()) {
-                    cleanMap.remove(curEntry.getKey());
-                }
+        cleanMap.entrySet().removeIf(entry ->  {
+            // Remove the word if it no longer exists on the map
+            if (!wordCollection.exists(entry.getKey())) {
+                return true;
             }
-        }
+            
+            // remove all dead children
+            Set<Integer> childIds = entry.getValue();
+           childIds.removeIf(id -> !wordCollection.exists(id));
+            
+            // remove word entirely if empty
+            return childIds.isEmpty();
+        });
     }
     
     private void cleanExternalEtymologyMap() {
         ConWordCollection wordCollection = core.getWordCollection();
-        for (Integer extChildId : childToExtParent.keySet()) {
-            if (!wordCollection.exists(extChildId)) {
-                // first delete all parnt referenes to this child
-                for (String extParentId : childToExtParent.get(extChildId).keySet()) {
-                    Set<Integer> cleanParentToChild = extParentToChild.get(extParentId);
-                    
+
+        childToExtParent.entrySet().removeIf(entry -> {
+            Integer extChildId = entry.getKey();
+
+            if (wordCollection.exists(extChildId)) {
+                return false; // keep this word
+            }
+
+            // first delete all parent references to this child
+            for (String extParentId : entry.getValue().keySet()) {
+                Set<Integer> cleanParentToChild = extParentToChild.get(extParentId);
+                
+                // Null check just in case the two maps fall out of sync
+                if (cleanParentToChild != null) {
                     cleanParentToChild.remove(extChildId);
-                    
+                
                     if (cleanParentToChild.isEmpty()) {
                         extParentToChild.remove(extParentId);
                     }
                 }
-                
-                childToExtParent.remove(extChildId);
             }
-        }
+            return true; // remove this word from childToExtParent
+        });
     }
 
     /**
