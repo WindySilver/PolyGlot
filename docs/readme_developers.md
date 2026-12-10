@@ -120,6 +120,14 @@ Execute to run the flatpak version of PolyGlot.
 flatpak run io.github.DraqueT.PolyGlot
 ```
 
+## AppImage
+AppImage is a standalone non-Flatpak alternative on Arch-based Linux, as jpackage (and thus `build_image.py`) doesn't build any (neat) distributables it runs natively. Building it requires [appimagetool](https://github.com/AppImage/appimagetool) in addition to the dependencies that `build_image.py` needs. It is built with `python build_appimage.py -a <location-of-appimagetool-AppImage>` and any other options you would use if you were using `build_image.py` such as *--java_home_o* or *--release*.
+
+The AppImage build script is based on `build_image.py`, with main differences being the removal of Windows and MacOS -specific build sections and changing the Linux build section to have jpackage make a build in the *app-image* format (separate and different from AppImage), editing the resulting build folder structure to AppImage format and then having appimagetool turn it into an AppImage. The resulting AppImage may or may not work on other types of operating system than the type it was built on (e.g. a tested AppImage built with EndeavourOS did not work with Fedora out of the box but did work with a separate EndeavourOS installation that was months behind on updates and seemed to lack a Java installation), so YMMV with how well the end result works across Debian, Arch, etc.
+
+Technically, just building jpackage's app-image and packaging it as tar.gz for distribution can also work, but it comes with symlinks that will break at least when unpacked on a system that's not entirely compatible (see the above note about EndeavourOS-built AppImage not working on Fedora) and is generally less elegant than a single executable, so AppImage became the alternative of choice for Arch-based systems. Anyone who wants just the app-image can build it by removing AppImage-specific build code from `build_appimage.py`.
+
+
 ## OPTIONAL STEPS TO BUILDING THE NON MODULAR BRIDGE
 So. Some parts of PolyGlot rely on libraries that are pretty fundamentally rooted in Java 8. This was a bummer to deal with. Hopefully they will be modularized in the future and I can get rid of this hack, but for now, this is unfortunately how it is. Users WILL have to have some version of Java installed on their machine to use these features. The include: PDF Generation, Import from Excel, Export to Excel. If you want to modify this functionality, follow these steps.
 

@@ -31,3 +31,7 @@ docs/beta_builds/
 .*.un~
 .*.swp
 tags
+
+# AppImage build files
+PolyGlot.AppDir/
+*.AppImage
