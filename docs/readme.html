@@ -86,13 +86,14 @@
                                     <a href="#LANGUAGE_EVOLUTION">6---- Language Evolution Tool</a><br>
                                     <a href="#LOGOGRAPHIC_DICTIONARY">7---- Logographic Dictionary</a><br>
                                     <a href="#PRINT_PDF">8---- Publishing to PDF</a><br>
-                                    <a href="#IPA_WINDOW">9---- Interactive IPA Window</a><br>
-                                    <a href="#QUIZ">10--- Quiz Generation Tool</a><br>
-                                    <a href="#LANG_REVERSION">11---- Language Reversion (Disaster Recovery)</a><br>
-                                    <a href="#LODENKUR_-_an_example_language">12---- Grammar Guide</a><br>
-                                    <a href="#TROUBLESHOOTING">13---- Troubleshooting</a><br>
-                                    <a href="#ADDITIONAL_RESOURCES">14---- Additional Resources</a><br>
-                                    <a href="#COPYRIGHT_AND_CONTACT_INFO">15---- Copyright and contact info</a><br>
+                                    <a href="#PRINT_HTML">9---- Publishing to HTML</a><br>
+                                    <a href="#IPA_WINDOW">10---- Interactive IPA Window</a><br>
+                                    <a href="#QUIZ">11--- Quiz Generation Tool</a><br>
+                                    <a href="#LANG_REVERSION">12---- Language Reversion (Disaster Recovery)</a><br>
+                                    <a href="#LODENKUR_-_an_example_language">13---- Grammar Guide</a><br>
+                                    <a href="#TROUBLESHOOTING">14---- Troubleshooting</a><br>
+                                    <a href="#ADDITIONAL_RESOURCES">15---- Additional Resources</a><br>
+                                    <a href="#COPYRIGHT_AND_CONTACT_INFO">16---- Copyright and contact info</a><br>
                                 </td>
                                 <td></td>
                             </tr>
@@ -291,7 +292,7 @@
                         <a name="-_Images"></a><h1>Images in Text</h1>
                         <div align="left">PolyGlot supports images within text boxes, which can be very helpful 
                             in communicating complex concepts or providing graphical examples. These images 
-                            are supported by the Publish to PDF functionality as well.<br><br></div>
+                            are supported by the Publish to PDF and Publish to HTML functionalities as well.<br><br></div>
 
                         <img alt="" src="assets/Image1.png"><br>
                         <div align ="left">To insert an image, simply right click in the text field, and either browse for
@@ -762,7 +763,8 @@
                             NOTE: In the past, PolyGlot supported OS font selection. This can
                             still be accessed by selecting the dropdown menu and clicking through
                             the warning. Be advised that this functionality is no longer fully
-                            supported, and may lead to ligatures not being rendered properly.
+                            supported, has known compatibility issues with the HTML export functionality,
+                            and may lead to ligatures not being rendered properly.
                             <br>
                             <br>
                             <b>NOTE:</b> The Noto Fonts sets from Google are an excellent resource if you are looking for interesting
@@ -1072,7 +1074,7 @@
                             not typically visible, such as window position, window sizes, and prior files opened.<br><br>
                             
                             <b>UI Scaling</b> controls the size of PolyGlot's overall screens. This can be useful as a setting if you are having trouble
-                            seeing the menus or if your OS has improperly scaled it for your screen resolution. Default value is a scale of 2, and can be
+                            seeing the menus or if your OS has improperly scaled it for your screen resolution. Default value is a scale of 1, and can be
                             set from 1 to 4.
                         </div>
 
@@ -1522,6 +1524,95 @@
                             <br>
                             The Print Etymology Trees option will print graphical etymology trees 
                             for all words which have etymologies defined.<br>
+                        </div>
+
+                        <a name="PRINT_HTML"></a><h1>Publishing To HTML</h1>
+                        <br>
+                        <div align ="left">The Publish to HTML screen presents a series of options that will be
+                            applied to an HTML document generated from your language file. The
+                            document will be fully formatted and is a clean, presentable way to
+                            package your language for distribution.
+                            To access this feature, click File -&gt; Publish to HTML.
+                            All images, assets, sound files in the grammar section, and, if selected, fonts, used by your language
+                            will be fully embedded directly in the HTML file, so you will not have to
+                            distribute anything with it to ensure that the HTML displays correctly
+                            on any given computer.
+                        </div>
+                        <br>
+
+                        <img src="assets/PRINTHTML1.png"><br>
+                        <div align ="left">The window pictured above allows you to publish with various options
+                            described below.<br>
+                            <br>
+                            The top option is the location that the HTML document should be
+                            generated in. Click Select location to specify this.<br>
+                            <br>
+                            The Title, Subtitle, and Cover Image make up the beginning of your
+                            document. None of these fields are required, but if no Title is given,
+                            the document will be given a header of your language’s name.
+                            Additionally, any copyright information that you have included for your
+                            language will be printed here.<br>
+                            <br>
+                            Next, a Table of Contents is generated and printed. This is created
+                            automatically, and provides links to the various sections of your
+                            document that you have chosen to print. Clicking on any of the chapter
+                            or subchapter titles here will make the reader jump directly to
+                            them.<br>
+                            <br>
+                            Next comes any foreword text that you have provided.
+                            This section is optional and will be skipped if none is
+                            provided.<br>
+                            <br>
+                            If Print Orthography is selected, a section will be devoted to a chart
+                            which shows character(s) paired with their appropriate pronunciations.<br>
+
+                            <br>
+                            If Print Gloss Key is selected, a section will be devoted to a chart
+                            which displays parts of speech in your language linked with their
+                            appropriate glosses.<br>
+                            <br>
+                            If Print CONLANG -&gt; LOCAL LANGUAGE is selected, a dictionary will be
+                            generated in the alphabetic order of your conlang, with each word
+                            having a formatted entry that gives its type (by gloss if defined),
+                            pronunciation (if one exists), romanization (if one exists), definition,
+                            and any <a href="#CLASSES">word classes</a> that you have provided. Note that all conlang words need to have at the bare minimum
+                            a placeholder text set if you use this section, as otherwise alphabetizing will fail.<br>
+                            <br>
+                            The Print LOCAL LANGUAGE -&gt; CONLANG option functions identically to
+                            the one above, except that the dictionary is based on local language
+                            words, and in the alphabetic order that the user’s machine defaults to.
+                            Note that all local language words need to have at the bare minimum
+                            a placeholder text set if you use this section, as otherwise alphabetizing will fail.<br>
+                            <br>
+                            The Print Grammar option tells PolyGlot to include all chapters that
+                            you have written in your Grammar Guide. Formatting choices such as
+                            preserving inline conlang fonts and color are preserved. The Grammar
+                            Guide will have its own chapter in the ToC, with subchapters listed
+                            beneath it representing the sections created within your guide.<br>
+                            <br>
+
+                            The Print Logographs option is not currently available. If you use
+                            logographs in your language and need this to be integrated with the
+                            logographic engine in PolyGlot, drop me a line, and I’ll make it
+                            happen. As of now, I don’t believe there are any users leveraging this
+                            functionality.<br>
+                            <br>
+                            The Print All Conjugations option will print a labeled list of all 
+                            conjugations under the definitions of words which have them as 
+                            appropriate for their part of speech.<br>
+                            <br>
+                            The Print Etymology Trees option will print graphical etymology trees 
+                            for all words which have etymologies defined.<br>
+                            <br>
+                            The Embed conlang font option will embed the conlang's font file in its entirety
+                            to the HTML document. This increases file size dramatically but is necessary if using the
+                            font over the user's default font is a must and it is not easily accessible for the reader (especially browsers)
+                            and/or it is a custom font most users will not have on their system.<br>
+                            <br>
+                            The Embed local language's font option will embed the local language's font file in its entirety
+                            to the HTML document. This increases file size dramatically but is necessary if using the
+                            font over the user's default font is a must and it is not easily accessible for the reader (especially browsers)
+                            and/or it is a custom font most users will not have on their system.
                         </div>
 
                         <a name="IPA_WINDOW"></a><h1>Interactive IPA Window</h1>

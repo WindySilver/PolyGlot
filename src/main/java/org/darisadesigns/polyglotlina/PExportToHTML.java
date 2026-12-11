@@ -41,6 +41,7 @@ import java.util.*;
 import org.darisadesigns.polyglotlina.CustomControls.GrammarChapNode;
 import org.darisadesigns.polyglotlina.CustomControls.GrammarSectionNode;
 import org.darisadesigns.polyglotlina.Desktop.DesktopPropertiesManager;
+import org.darisadesigns.polyglotlina.Desktop.SoundRecorder;
 import org.darisadesigns.polyglotlina.Nodes.ConWord;
 import org.darisadesigns.polyglotlina.Nodes.ConjugationNode;
 import org.darisadesigns.polyglotlina.Nodes.ConjugationPair;
@@ -616,7 +617,7 @@ public class PExportToHTML {
         }
     }
 
-    private static void buildGrammar() throws IOException{
+    private static void buildGrammar() throws IOException, Exception{
         try{
             writer.write("<div id=\"grammar\"><h2 id=\""+ grammarTitle + "\">" + grammarTitle + "</h2>\n");
             int subheaders = 1;
@@ -631,11 +632,21 @@ public class PExportToHTML {
                     subSubHeaders++;
                     
                     writer.write(formatGrammar(curSec.getSectionText()));
+
+                    // Embed grammar section's audio, if any
+                    if(curSec.getRecording() != null) {
+                        // Use SoundRecorder's audio conversion to convert raw audio (which browsers can't play) to WAV
+                        SoundRecorder sounds = new SoundRecorder(null);
+                        writer.write("<p style=\"text-align:center;\">Spoken example: </p><audio controls src=\"data:audio/wav;base64," +
+                        Base64.getEncoder().encodeToString(sounds.pcmAudioToWav(curSec.getRecording())) +"\"></audio>");
+                    }
                 }
             }
             writer.write("</div>\n<hr>\n\n");
         } catch (IOException e) {
             throw new IOException("Error while building grammar: " + e.getMessage());
+        } catch (Exception e) {
+            throw new Exception("Error while building grammar: " + e.getMessage());
         }
     }
 
@@ -805,8 +816,6 @@ public class PExportToHTML {
 
     // Formats grammar section text to do linebreaks and replaces the deprecated <font> tag with correct tags
     private static String formatGrammar(String grammar){
-
-        //TODO: How to get audio files and embed them as Base64?
 
         // Linebreaks
         String ret = grammar.replaceAll("\n</font><font", "\n</font><br><font");
