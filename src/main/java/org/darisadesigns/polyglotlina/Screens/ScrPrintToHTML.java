@@ -225,6 +225,8 @@ public class ScrPrintToHTML extends PDialog {
         jPanel1 = new javax.swing.JPanel();
         txtSavePath = new PTextField(core, true, "Save to File");
         btnSelectSavePath = new PButton(nightMode);
+        txtImageLocation = new PTextField(core, true, "Cover Image");
+        btnSelectImagePath = new PButton(nightMode);
         jLabel4 = new PLabel("");
         jPanel2 = new javax.swing.JPanel();
         chkLocalCon = new PCheckBox(nightMode);
@@ -266,6 +268,17 @@ public class ScrPrintToHTML extends PDialog {
         btnSelectSavePath.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnSelectSavePathActionPerformed(evt);
+            }
+        });
+
+        txtImageLocation.setEditable(false);
+        txtImageLocation.setBackground(new java.awt.Color(204, 204, 204));
+
+        btnSelectImagePath.setText("Select Image...");
+        btnSelectImagePath.setToolTipText("Select the image (if any) to display on the front cover of your PDF");
+        btnSelectImagePath.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSelectImagePathActionPerformed(evt);
             }
         });
 
@@ -421,6 +434,10 @@ public class ScrPrintToHTML extends PDialog {
                     .addComponent(jScrollPane2)
                     .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(txtImageLocation)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnSelectImagePath))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
                         .addComponent(jLabel4)
                         .addGap(0, 387, Short.MAX_VALUE))
                     .addGroup(jPanel1Layout.createSequentialGroup()
@@ -438,6 +455,10 @@ public class ScrPrintToHTML extends PDialog {
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(txtSavePath, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnSelectSavePath))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtImageLocation, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnSelectImagePath))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(txtTitle, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -537,6 +558,7 @@ public class ScrPrintToHTML extends PDialog {
             }
             
             PExportToHTML.exportHTML(txtSavePath.getText(),
+                    txtImageLocation.getText(),
                     ((PTextPane)txtForeword).getNakedText(), 
                     chkConLocal.isSelected(), 
                     chkLocalCon.isSelected(), 
@@ -578,6 +600,23 @@ public class ScrPrintToHTML extends PDialog {
         }
     }//GEN-LAST:event_btnPrintActionPerformed
 
+    private void btnSelectImagePathActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSelectImagePathActionPerformed
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Select Logograph Image");
+        FileNameExtensionFilter filter = new FileNameExtensionFilter("Images",
+                "BMP", "bmp", "jpeg", "wbmp", "gif", "GIF", "png", "JPG", "jpg", "WBMP", "JPEG", "PNG");
+        chooser.setFileFilter(filter);
+        String fileName;
+
+        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            fileName = chooser.getSelectedFile().getAbsolutePath();
+        } else {
+            return;
+        }
+        
+        txtImageLocation.setText(fileName);
+    }//GEN-LAST:event_btnSelectImagePathActionPerformed
+
     private void btnMoveUpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMoveUpActionPerformed
         moveOrederUp();
     }//GEN-LAST:event_btnMoveUpActionPerformed
@@ -607,6 +646,7 @@ public class ScrPrintToHTML extends PDialog {
     private javax.swing.JButton btnMoveDown;
     private javax.swing.JButton btnMoveUp;
     private javax.swing.JButton btnPrint;
+    private javax.swing.JButton btnSelectImagePath;
     private javax.swing.JButton btnSelectSavePath;
     private javax.swing.JCheckBox chkConLocal;
     private javax.swing.JCheckBox chkEtymology;
@@ -627,6 +667,7 @@ public class ScrPrintToHTML extends PDialog {
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JList<String> lstChapOrder;
     private javax.swing.JTextPane txtForeword;
+    private javax.swing.JTextField txtImageLocation;
     private javax.swing.JTextField txtSavePath;
     private javax.swing.JTextField txtSubtitle;
     private javax.swing.JTextField txtTitle;

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2016-2026, Draque Thompson, draquemail@gmail.com
+ * Copyright (c) 2016-2026, Draque Thompson, draquemail@gmail.com, and WindySilver, 59417082+WindySilver@users.noreply.github.com
  * All rights reserved.
  *
  * Licensed under: MIT Licence
@@ -58,6 +58,7 @@ public class PExportToHTML {
     private static String _mainTitle = "";
     private static String _conlangName = "";
     private static String _localLangName = "";
+    private static String _txtImageLocation = "";
     private static String _txtForeword = "";
     private static boolean _chkConLocal = false;
     private static boolean _chkLocalCon = false;
@@ -90,8 +91,9 @@ public class PExportToHTML {
     private static final Pattern IMG_PATTERN_GRAMMAR = Pattern.compile("<img\\s+src=\"(\\d+);\">");
     private static final Pattern IMG_PATTERN_OTHERS = Pattern.compile("<img\\s+src=\"(\\d+)\">");
 
-    public static void exportHTML(String txtSavePath, String txtForeword, boolean chkConLocal, boolean chkLocalCon, boolean chkOrtho, String txtSubtitle, String txtTitle, boolean chkGloss, boolean chkGrammar, boolean chkEtymology, boolean chkPrintConjugations, boolean chkPrintPhrases, boolean chkEmbedCon, boolean chkEmbedLoc, String chapterOrder, DictCore core) throws IOException, IllegalArgumentException, Exception {
+    public static void exportHTML(String txtSavePath, String txtImageLocation, String txtForeword, boolean chkConLocal, boolean chkLocalCon, boolean chkOrtho, String txtSubtitle, String txtTitle, boolean chkGloss, boolean chkGrammar, boolean chkEtymology, boolean chkPrintConjugations, boolean chkPrintPhrases, boolean chkEmbedCon, boolean chkEmbedLoc, String chapterOrder, DictCore core) throws IOException, IllegalArgumentException, Exception {
         // Set up received parameters to private variables to make calling each builder function neater
+        _txtImageLocation = txtImageLocation;
         _txtForeword = txtForeword;
         _chkConLocal = chkConLocal;
         _chkLocalCon = chkLocalCon;
@@ -280,13 +282,12 @@ public class PExportToHTML {
         Font loc = ((DesktopPropertiesManager)_core.getPropertiesManager()).getFontLocal();
         String ret = "";
 
-        // Force font names into English to parse bolding and italics out of them because nothing else is doing the trick in this implementation
         // Update: Changing the local font before exporting seems to make .isBold() and .isItalic() work (for confont they seem to work already)
         // Update2: Tried to fix this. Saw so much wackery occurring with fonts' italics and bolding (especially localfont's) that I'm now very disoriented and decided to give up
         /* Update3: Fonts with bolding and italics in their name (e.g. Times New Roman or Open Sans) seem to work all the time at least to some degree (YMMV depending on font),
         probably because the font name points to the right styling, so locallang's style being set plain somewhere doesn't matter. Seems like a logic error in setting the locallang's fontstyle.
         A super low-priority thing to fix since you should be selecting font files directly instead of OS selection but it's been bothering me enough that I keep returning to this issue.
-        This is as far as I'll go with this, though. Might add a more detailed explanation of this behavior into OS selection window for future new users. */
+        This is as far as I'll go with this, though. Added info to readme for future new users. */
         // TODO for someone who cares enough to deep-dive into fonts: Fix the aforementioned logic error with locallang fontstyle
 
         // Embed fonts if options for that were selected and the fonts have been cached (in other words, changed from default)
@@ -313,6 +314,7 @@ public class PExportToHTML {
             writer.write("<div id=\"frontpage\">");
             writer.write("<h1>" + _mainTitle +"</h1>\n");
             if (_txtSubtitle.length() > 0) writer.write("<h2>"+ _txtSubtitle + "</h2>");
+            if (_txtImageLocation.length() > 0) writer.write("<img src=\"data:image/png;base64," + Base64.getEncoder().encodeToString(Files.readAllBytes(Paths.get(_txtImageLocation))) + "\">");
             if (author.length() > 0) writer.write("<p>" + encodeImages(WebInterface.archiveHTML(author, _core), IMG_PATTERN_OTHERS) + "</p>");
             writer.write("</div>\n<hr>\n\n");
         } catch (IOException e) {
@@ -803,6 +805,8 @@ public class PExportToHTML {
 
     // Formats grammar section text to do linebreaks and replaces the deprecated <font> tag with correct tags
     private static String formatGrammar(String grammar){
+
+        //TODO: How to get audio files and embed them as Base64?
 
         // Linebreaks
         String ret = grammar.replaceAll("\n</font><font", "\n</font><br><font");
