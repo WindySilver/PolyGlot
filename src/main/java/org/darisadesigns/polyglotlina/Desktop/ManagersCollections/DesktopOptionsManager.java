@@ -46,7 +46,8 @@ public class DesktopOptionsManager {
     private final List<String> screensUp = new ArrayList<>();
     private int toDoBarPosition = -1;
     private int msBetweenSaves;
-    private double uiScale = 2.0;
+    // Initial launch (when .ini doesn't exist yet) doesn't seem to use uiScale, so the second time user opens PolyGlot the UI size is completely different if it's anything other than 1.0 by default and user didn't adjust it on the initial launch
+    private double uiScale = 1.0;
     private int webServicePort = 8080;
     private Path webServiceTargetFolder;
     private int webServiceMasterTokenCapacity = 100;
