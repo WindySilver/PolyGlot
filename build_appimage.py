@@ -212,7 +212,8 @@ def distLinux(IS_RELEASE : bool, appimagetool_location : Union[str, None]):
         sys.exit(f"Error: launcher missing, the app-image looks incomplete: {launcher}")
 
     # If verification passed, clean pre-existing AppDir
-    shutil.rmtree(appdir)
+    if appdir.exists():
+        shutil.rmtree(appdir)
     os.mkdir("PolyGlot.AppDir")
 
     # Move the app-image into the AppDir, renaming it to usr
