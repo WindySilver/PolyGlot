@@ -398,6 +398,20 @@ public class OpenScreensTest {
         
         testExceptions(new Object() {}.getClass().getEnclosingMethod().getName());
     }
+
+    @Test
+    public void testScrPrintToHTML() {
+        System.out.println("OpenScreensTest.testScrPrintToHTML");
+        
+        if (headless) {
+            return;
+        }
+        
+        ScrPrintToHTML s = new ScrPrintToHTML(core);
+        s.dispose();
+        
+        testExceptions(new Object() {}.getClass().getEnclosingMethod().getName());
+    }
     
     @Test
     public void testScrProgressMenu() {
