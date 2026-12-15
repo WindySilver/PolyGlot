@@ -233,11 +233,11 @@ public class PExportToHTML {
             }
 
         } catch (IOException e) {
-            throw new IOException("Error while exporting dictionary: " + e.getMessage());
+            throw new IOException(e.getMessage());
         } catch (IllegalArgumentException e){
-            throw new IllegalArgumentException("Error while exporting dictionary: " + e.getMessage());
+            throw new IllegalArgumentException(e.getMessage());
         } catch (Exception e) {
-            throw new Exception("Error while exporting dictionary: " + e.getMessage());
+            throw new Exception(e.getMessage());
         } finally {
             if (writer != null) writer.close();
             Files.deleteIfExists(tempFile);
@@ -905,7 +905,7 @@ public class PExportToHTML {
             }
             end += Character.charCount(codePoint);
         }
-        return word.substring(0, end);
+        return word.substring(0, end).toUpperCase(Locale.ROOT);
     }
     
     // Helper to escape special characters (&, <, >, ", ') to ensure nothing breaks when the export is displayed on ebook readers
