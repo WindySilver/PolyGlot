@@ -726,6 +726,10 @@ public final class ScrLexicon extends PFrame {
         
         saveValuesTo(getCurrentWord());
 
+        // Make the selection the first one here to trigger lstLexiconValueChanged
+        // Otherwise not-topmost word gets overwritten by pre-existing data during filter operations
+        lstLexicon.setSelectedIndex(0);
+
         if (isFilterBlank()) {
             populateLexicon();
             lstLexicon.setSelectedIndex(0);
@@ -1077,6 +1081,9 @@ public final class ScrLexicon extends PFrame {
         txtProcSrc.setDisable(chkFindBad.isSelected());
         cmbTypeSrc.setDisable(chkFindBad.isSelected());
         cmbRootSrc.setDisable(chkFindBad.isSelected());
+        
+        // Select the topmost one before and after filtering to prevent overwrite bug
+        lstLexicon.setSelectedIndex(0);
 
         if (chkFindBad.isSelected()) {
             populateLexicon(core.getWordCollection().toDisplayList(
@@ -1084,6 +1091,7 @@ public final class ScrLexicon extends PFrame {
         } else {
             populateLexicon();
         }
+        lstLexicon.setSelectedIndex(0);
     }
 
     @Override
@@ -1327,17 +1335,7 @@ public final class ScrLexicon extends PFrame {
 
         try {
             if (curWord == null) {
-                setPropertiesEnabled(false);
-                /* Do nothing except disable fields, as the existing blanking logic blanks existing not-topmost lexicon entries when filtering.
-                Attempts at fixing the logic failed to produce a completely working not-removal fix in a feasible amount of time.
-                Notes on the logic's behavior in case someone else wants to attempt fixing this:
-                - Filtering runs populateProperties() 3 times
-                    - In the first run curWord is always null, while the second and third run use the topmost word on the list
-                        - The second and third run fix the blanking of the topmost one while any other selected word remains broken
-                        - Blanking the fields should be done when there are no entries in the filtered list (lstLexicon.getModel().getSize() == 0)
-                          but I couldn't get that part to work correctly (it still nulled the selected not-topmost entry if filtered list was empty) */
-
-                /*if (!namePopulating) {
+                if (!namePopulating) {
                     namePopulating = true;
                     try {
                         txtConWord.setText("");
@@ -1352,7 +1350,7 @@ public final class ScrLexicon extends PFrame {
                 cmbType.setSelectedIndex(0);
                 chkProcOverride.setSelected(false);
                 chkRuleOverride.setSelected(false);
-                setPropertiesEnabled(false);*/
+                setPropertiesEnabled(false);
             } else {
                 if (!namePopulating) {
                     namePopulating = true;
